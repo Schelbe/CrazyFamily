@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hojear catálogo • CrazyFamily Ventas</title>
+    <meta name="description" content="Hojea los catálogos de CrazyFamily Ventas en una experiencia de libro digital.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../js/navegacion.js"></script>
+</head>
+<body class="catalog-reader-page">
+    <div id="sharedSiteHeader"></div>
+    <script>
+        document.getElementById('sharedSiteHeader').outerHTML = window.renderCrazyFamilyNavigation('');
+    </script>
+
+    <main class="catalog-reader-main">
+        <div class="catalog-reader-toolbar">
+            <a class="catalog-reader-back" href="catalogo.html">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>Volver a catálogos</span>
+            </a>
+            <a id="downloadCatalog" class="catalog-reader-download" href="#" download hidden>
+                <i data-lucide="download" aria-hidden="true"></i>
+                <span>Descargar PDF</span>
+            </a>
+        </div>
+
+        <div class="catalog-reader-heading">
+            <div>
+                <p class="catalog-section-kicker">CATÁLOGO DIGITAL</p>
+                <h1 id="readerHeading">Hojear catálogo</h1>
+                <p>Usa las flechas, los controles o desliza las páginas para avanzar.</p>
+            </div>
+            <p id="readerStatus" class="catalog-reader-status" role="status" aria-live="polite">Cargando catálogo…</p>
+        </div>
+
+        <div class="catalog-reader-controls" aria-label="Controles del catálogo">
+            <button id="previousPage" class="catalog-reader-control" type="button" disabled>
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
+                <span>Anterior</span>
+            </button>
+            <span id="pageCount" class="catalog-reader-page-count" aria-live="polite">—</span>
+            <button id="nextPage" class="catalog-reader-control" type="button" disabled>
+                <span>Siguiente</span>
+                <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="catalog-reader-book-shell">
+            <div id="catalogBook" aria-label="Libro digital"></div>
+        </div>
+
+        <div id="readerError" class="catalog-reader-error" role="alert"></div>
+    </main>
+
+    <div id="sharedFooter"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+    <script>
+        document.getElementById("sharedFooter").innerHTML = window.renderCrazyFamilyFooter();
+
+        lucide.createIcons();
+
+        const catalogs = {
+            "lady-genny": {
+                title: "Lady Genny",
+                file: "../catalogos/Lady-Genny-S2027.pdf",
+                filename: "Lady-Genny-S2027.pdf"
+            },
+            "mon-amour": {
+                title: "Mon Amour",
+                file: "../catalogos/Catalogo-Mon-Amour-Invierno-2026_compressed.pdf",
+                filename: "Catalogo-Mon-Amour-Invierno-2026_compressed.pdf"
+            },
+            deportes: {
+                title: "Deportes",
+                file: "../catalogos/CATALOGO-SPORTCOM-comprimido-2026-2-133.pdf",
+                filename: "CATALOGO-SPORTCOM-comprimido-2026-2-133.pdf"
+            },
+            "ripholia-med": {
+                title: "Ripholia Med",
+                file: "../catalogos/catalogo-med-con-precio.pdf",
+                filename: "catalogo-med-con-precio.pdf"
+            },
+            iberia: {
+                title: "Alpargatas Iberia",
+                file: "../catalogos/CATALOGO-ALPARGATAS-WWW.OFERTASIMPERDIBLES.CL_.pdf",
+                filename: "CATALOGO-ALPARGATAS-WWW.OFERTASIMPERDIBLES.CL_.pdf"
+            },
+            aseo: {
+                title: "Aseo y limpieza",
+                file: "../catalogos/DOC-20251016-WA0014.pdf",
+                filename: "DOC-20251016-WA0014.pdf"
+            }
+        };
+
+        const catalogId = new URLSearchParams(window.location.search).get("id");
+        const catalog = catalogs[catalogId];
+        const statusElement = document.getElementById("readerStatus");
+        const errorElement = document.getElementById("readerError");
+        const bookElement = document.getElementById("catalogBook");
+        const previousButton = document.getElementById("previousPage");
+        const nextButton = document.getElementById("nextPage");
+        const pageCountElement = document.getElementById("pageCount");
+        const downloadLink = document.getElementById("downloadCatalog");
+        let pdfDocument;
+        let pageFlip;
+        let documentLoaded = false;
+        let viewerReady = false;
+        let nextSpreadReady = false;
+        let renderedCanvases = new WeakSet();
+        const pagePromises = new Map();
+        const renderPromises = new Map();
+        const canvasRenderPromises = new WeakMap();
+
+        function showReaderError(message) {
+            statusElement.textContent = "";
+            bookElement.classList.remove("is-preparing");
+            bookElement.removeAttribute("aria-busy");
+            errorElement.textContent = message + " ";
+            if (catalog) {
+                const link = document.createElement("a");
+                link.href = catalog.file;
+                link.download = catalog.filename;
+                link.textContent = "Descargar el PDF original";
+                errorElement.appendChild(link);
+            } else {
+                const link = document.createElement("a");
+                link.href = "catalogo.html";
+                link.textContent = "Volver a catálogos";
+                errorElement.appendChild(link);
+            }
+            errorElement.style.display = "block";
+        }
+
+        function updatePageControls() {
+            if (!pageFlip || !pdfDocument) return;
+
+            const currentIndex = pageFlip.getCurrentPageIndex();
+            const isLandscape = pageFlip.getOrientation() === "landscape";
+            const isCover = currentIndex === 0;
+            const lastVisible = isLandscape && !isCover
+                ? Math.min(currentIndex + 2, pdfDocument.numPages)
+                : currentIndex + 1;
+
+            pageCountElement.textContent = isCover
+                ? "Portada · 1 de " + pdfDocument.numPages
+                : lastVisible > currentIndex + 1
+                    ? "Páginas " + (currentIndex + 1) + "–" + lastVisible + " de " + pdfDocument.numPages
+                    : "Página " + (currentIndex + 1) + " de " + pdfDocument.numPages;
+            previousButton.disabled = !viewerReady || currentIndex <= 0;
+            nextButton.disabled = !viewerReady || !nextSpreadReady || currentIndex >= pdfDocument.numPages - 1;
+        }
+
+        async function renderPage(pageNumber) {
+            if (pageNumber < 1 || pageNumber > pdfDocument.numPages) return;
+
+            if (!pagePromises.has(pageNumber)) {
+                pagePromises.set(pageNumber, pdfDocument.getPage(pageNumber));
+            }
+            const page = await pagePromises.get(pageNumber);
+            const canvases = Array.from(bookElement.querySelectorAll(
+                '.catalog-reader-sheet[data-page-number="' + pageNumber + '"] canvas'
+            )).filter((canvas) => !renderedCanvases.has(canvas));
+
+            for (const canvas of canvases) {
+                const activeRender = canvasRenderPromises.get(canvas);
+                if (activeRender) {
+                    await activeRender;
+                }
+
+                const bookWidth = bookElement.clientWidth;
+                const bounds = {
+                    width: pageFlip && pageFlip.getOrientation() === "landscape" ? bookWidth / 2 : bookWidth,
+                    height: bookElement.clientHeight
+                };
+                if (!bounds.width || !bounds.height) continue;
+
+                const baseViewport = page.getViewport({ scale: 1 });
+                const scale = Math.min(
+                    (bounds.width - 24) / baseViewport.width,
+                    (bounds.height - 24) / baseViewport.height
+                );
+                const viewport = page.getViewport({ scale: Math.max(scale, 0.1) });
+                const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+                canvas.width = Math.floor(viewport.width * pixelRatio);
+                canvas.height = Math.floor(viewport.height * pixelRatio);
+                canvas.style.width = viewport.width + "px";
+                canvas.style.height = viewport.height + "px";
+
+                const context = canvas.getContext("2d");
+                const renderPromise = page.render({
+                    canvasContext: context,
+                    viewport,
+                    transform: [pixelRatio, 0, 0, pixelRatio, 0, 0]
+                }).promise;
+                canvasRenderPromises.set(canvas, renderPromise);
+                try {
+                    await renderPromise;
+                    renderedCanvases.add(canvas);
+                } finally {
+                    if (canvasRenderPromises.get(canvas) === renderPromise) {
+                        canvasRenderPromises.delete(canvas);
+                    }
+                }
+            }
+        }
+
+        function requestPageRender(pageNumber) {
+            if (renderPromises.has(pageNumber)) {
+                return renderPromises.get(pageNumber);
+            }
+
+            const renderPromise = renderPage(pageNumber).then(
+                () => true,
+                (error) => {
+                    console.error("No se pudo dibujar la página " + pageNumber + ".", error);
+                    statusElement.textContent = "No se pudo cargar una página del catálogo.";
+                    return false;
+                }
+            );
+            renderPromises.set(pageNumber, renderPromise);
+            renderPromise.then(() => {
+                if (renderPromises.get(pageNumber) === renderPromise) {
+                    renderPromises.delete(pageNumber);
+                }
+                if (pageFlip) pruneDistantPages();
+            });
+            return renderPromise;
+        }
+
+        async function renderNearbyPages() {
+            if (!pageFlip) return;
+
+            const currentIndex = pageFlip.getCurrentPageIndex();
+            const isPortrait = pageFlip.getOrientation() === "portrait";
+            const currentPages = isPortrait
+                ? [currentIndex]
+                : currentIndex === 0
+                    ? [0]
+                    : [currentIndex, currentIndex + 1];
+            const nextPages = isPortrait
+                ? [currentIndex + 1]
+                : currentIndex === 0
+                    ? [1, 2]
+                    : [currentIndex + 2, currentIndex + 3];
+            const futurePages = isPortrait
+                ? [currentIndex + 2]
+                : currentIndex === 0
+                    ? [3, 4]
+                    : [currentIndex + 4, currentIndex + 5];
+            const previousPages = !isPortrait && currentIndex > 0
+                ? [currentIndex - 1]
+                : [];
+
+            const loadPages = (pageIndexes) => Promise.all(
+                    pageIndexes
+                        .filter((index) => index >= 0 && index < pdfDocument.numPages)
+                        .map((index) => requestPageRender(index + 1))
+                );
+            const currentPagesLoaded = await loadPages(currentPages);
+            if (currentPagesLoaded.some((success) => !success)) {
+                nextSpreadReady = false;
+                updatePageControls();
+                return;
+            }
+
+            const nextPagesLoaded = await loadPages(nextPages);
+            nextSpreadReady = nextPagesLoaded.every((success) => success);
+            if (viewerReady && nextSpreadReady) {
+                bookElement.classList.remove("is-preparing");
+                statusElement.textContent = "Catálogo listo · usa las flechas para hojear.";
+            } else if (viewerReady) {
+                bookElement.classList.add("is-preparing");
+                statusElement.textContent = "Preparando las siguientes páginas…";
+            }
+            updatePageControls();
+            if (!nextSpreadReady) return;
+
+            await loadPages(previousPages);
+            for (const index of futurePages) {
+                if (index >= 0 && index < pdfDocument.numPages) {
+                    requestPageRender(index + 1);
+                }
+            }
+        }
+
+        function pruneDistantPages() {
+            if (!pageFlip || !pdfDocument) return;
+
+            const currentIndex = pageFlip.getCurrentPageIndex();
+            const isPortrait = pageFlip.getOrientation() === "portrait";
+            const first = Math.max(0, isPortrait ? currentIndex : currentIndex - 1);
+            const last = Math.min(pdfDocument.numPages - 1, currentIndex + (isPortrait ? 2 : 5));
+
+            for (const sheet of bookElement.querySelectorAll(".catalog-reader-sheet[data-page-number]")) {
+                const pageNumber = Number(sheet.dataset.pageNumber);
+                const pageIndex = pageNumber - 1;
+                if (pageIndex >= first && pageIndex <= last) continue;
+
+                const canvases = Array.from(sheet.querySelectorAll("canvas"));
+                if (canvases.some((canvas) => canvasRenderPromises.get(canvas))) continue;
+
+                for (const canvas of canvases) {
+                    canvas.width = 0;
+                    canvas.height = 0;
+                    canvas.style.width = "";
+                    canvas.style.height = "";
+                    renderedCanvases.delete(canvas);
+                }
+                pagePromises.delete(pageNumber);
+            }
+        }
+
+        async function openCatalog() {
+            if (!catalog) {
+                showReaderError("No se encontró el catálogo solicitado.");
+                return;
+            }
+
+            document.title = catalog.title + " · CrazyFamily Ventas";
+            document.getElementById("readerHeading").textContent = catalog.title;
+            downloadLink.href = catalog.file;
+            downloadLink.download = catalog.filename;
+            downloadLink.hidden = false;
+
+            if (!window.pdfjsLib || !window.St || !window.St.PageFlip) {
+                showReaderError("No se pudo iniciar el lector de catálogos. Revisa tu conexión e inténtalo nuevamente.");
+                return;
+            }
+
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            const loadingTask = pdfjsLib.getDocument({
+                url: catalog.file,
+                disableAutoFetch: true,
+                disableStream: true,
+                rangeChunkSize: 1048576
+            });
+            loadingTask.onProgress = (progress) => {
+                if (!documentLoaded && progress.total) {
+                    const percent = Math.round(progress.loaded / progress.total * 100);
+                    statusElement.textContent = "Cargando catálogo · " + percent + "%";
+                } else if (!documentLoaded) {
+                    statusElement.textContent = "Cargando catálogo…";
+                }
+            };
+
+            try {
+                pdfDocument = await loadingTask.promise;
+                documentLoaded = true;
+                statusElement.textContent = "Preparando libro digital…";
+                const firstPage = await pdfDocument.getPage(1);
+                const firstPageViewport = firstPage.getViewport({ scale: 1 });
+                const pageAspect = firstPageViewport.width / firstPageViewport.height;
+                const pageWidth = 520;
+                const pageHeight = pageWidth / pageAspect;
+                bookElement.style.setProperty("--catalog-page-aspect", String(pageAspect));
+                bookElement.style.setProperty("--catalog-spread-aspect", String(pageAspect * 2));
+                pagePromises.set(1, Promise.resolve(firstPage));
+
+                const pages = document.createDocumentFragment();
+                for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+                    const sheet = document.createElement("div");
+                    sheet.className = "catalog-reader-sheet";
+                    sheet.dataset.pageNumber = String(pageNumber);
+                    if (pageNumber === 1 || pageNumber === pdfDocument.numPages) {
+                        sheet.dataset.density = "hard";
+                    }
+
+                    const content = document.createElement("div");
+                    content.className = "catalog-reader-sheet-content";
+                    const canvas = document.createElement("canvas");
+                    canvas.setAttribute("aria-label", "Página " + pageNumber);
+                    content.appendChild(canvas);
+                    sheet.appendChild(content);
+                    pages.appendChild(sheet);
+                }
+                bookElement.appendChild(pages);
+
+                pageFlip = new St.PageFlip(bookElement, {
+                    width: pageWidth,
+                    height: pageHeight,
+                    size: "stretch",
+                    minWidth: 280,
+                    maxWidth: 1120,
+                    minHeight: 360,
+                    maxHeight: 760,
+                    showCover: true,
+                    usePortrait: true,
+                    autoSize: false,
+                    drawShadow: true,
+                    maxShadowOpacity: 0.35,
+                    flippingTime: 700,
+                    mobileScrollSupport: false
+                });
+                pageFlip.on("flip", () => {
+                    nextSpreadReady = false;
+                    bookElement.classList.add("is-preparing");
+                    if (viewerReady) {
+                        statusElement.textContent = "Preparando las siguientes páginas…";
+                    }
+                    updatePageControls();
+                    renderNearbyPages();
+                });
+                pageFlip.on("changeState", (event) => {
+                    if (event.data === "read") {
+                        window.setTimeout(() => {
+                            renderNearbyPages();
+                            pruneDistantPages();
+                        }, 100);
+                    }
+                });
+                pageFlip.on("changeOrientation", () => {
+                    renderedCanvases = new WeakSet();
+                    renderPromises.clear();
+                    nextSpreadReady = false;
+                    bookElement.classList.add("is-preparing");
+                    if (viewerReady) {
+                        statusElement.textContent = "Ajustando el tamaño de las páginas…";
+                    }
+                    updatePageControls();
+                    window.setTimeout(() => {
+                        renderNearbyPages();
+                        pruneDistantPages();
+                    }, 100);
+                });
+                bookElement.classList.add("is-preparing");
+                bookElement.setAttribute("aria-busy", "true");
+                pageFlip.loadFromHTML(bookElement.querySelectorAll(".catalog-reader-sheet"));
+                updatePageControls();
+                statusElement.textContent = "Cargando portada…";
+                if (!await requestPageRender(1)) {
+                    showReaderError("No se pudo preparar la portada del catálogo.");
+                    return;
+                }
+
+                statusElement.textContent = "Preparando las primeras páginas…";
+                const initialNextPages = pageFlip.getOrientation() === "portrait" ? [2] : [2, 3];
+                const initialPagesLoaded = await Promise.all(
+                    initialNextPages
+                        .filter((pageNumber) => pageNumber <= pdfDocument.numPages)
+                        .map(requestPageRender)
+                );
+                if (initialPagesLoaded.some((success) => !success)) {
+                    showReaderError("No se pudieron preparar las primeras páginas del catálogo.");
+                    return;
+                }
+
+                nextSpreadReady = true;
+                viewerReady = true;
+                bookElement.classList.remove("is-preparing");
+                bookElement.removeAttribute("aria-busy");
+                updatePageControls();
+                statusElement.textContent = "Catálogo listo · usa las flechas para hojear.";
+                renderNearbyPages();
+            } catch (error) {
+                console.error("No se pudo abrir el catálogo " + catalog.title + ".", error);
+                showReaderError("No se pudo abrir este catálogo. Puedes descargar el PDF original.");
+            }
+        }
+
+        previousButton.addEventListener("click", () => {
+            if (pageFlip && viewerReady) pageFlip.flipPrev("bottom");
+        });
+        nextButton.addEventListener("click", () => {
+            if (pageFlip && viewerReady) pageFlip.flipNext("bottom");
+        });
+        document.addEventListener("keydown", (event) => {
+            if (!pageFlip || !viewerReady || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === "ArrowLeft" && !previousButton.disabled) pageFlip.flipPrev("bottom");
+            if (event.key === "ArrowRight" && !nextButton.disabled) pageFlip.flipNext("bottom");
+        });
+
+        openCatalog();
+    </script>
+</body>
+</html>

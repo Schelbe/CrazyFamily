@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogos &bull; CrazyFamily Ventas</title>
+    <meta name="description" content="Explora los catálogos y colecciones de CrazyFamily Ventas: Alpargatas Iberia, Lady Genny, Mon Amour, Ripholia Med, deportes y aseo.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Montserrat"', 'sans-serif'],
+                        display: ['"Montserrat"', 'sans-serif'],
+                        heading: ['"Oswald"', 'sans-serif'],
+                    },
+                    colors: {
+                        cf: {
+                            blue: '#005cb9',
+                            blueDark: '#003a8e',
+                            blueDeep: '#082348',
+                            blueLight: '#eef5fc',
+                            magenta: '#a7144c',
+                            magentaDark: '#870f3c',
+                            ripholia: '#c8102e',
+                            gold: '#f59e0b',
+                            grayBg: '#f8fafc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../js/navegacion.js"></script>
+</head>
+<body class="catalog-page selection:bg-cf-blue selection:text-white min-h-screen flex flex-col antialiased">
+
+    <div id="sharedSiteHeader"></div>
+    <script>
+        document.getElementById('sharedSiteHeader').outerHTML = window.renderCrazyFamilyNavigation('');
+    </script>
+
+    <main class="catalog-library flex-1">
+        <section class="catalog-library-hero">
+            <div class="catalog-library-hero-inner">
+                <span class="catalog-eyebrow"><span></span> Colecciones CrazyFamily</span>
+                <h1>Catálogos</h1>
+                <p>Descubre nuestras marcas, hojea sus catálogos y encuentra tu próxima colección favorita.</p>
+            </div>
+        </section>
+
+        <section class="catalog-library-content" aria-labelledby="catalog-library-title">
+            <div class="catalog-library-heading">
+                <div>
+                    <p class="catalog-section-kicker">Nuestras marcas</p>
+                    <h2 id="catalog-library-title">Explora las colecciones</h2>
+                </div>
+                <p class="catalog-library-note"><i data-lucide="book-open-check" aria-hidden="true"></i> 6 colecciones disponibles</p>
+            </div>
+
+            <div class="catalog-library-grid">
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-lady" href="visor-catalogo.html?id=lady-genny" aria-label="Hojear catálogo Lady Genny">
+                        <img src="../images/frame-714.jpg" alt="Colección de lencería Lady Genny" loading="lazy">
+                        <span class="catalog-book-brand">Lady Genny</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Lady Genny</h3><p>Lencería, batas y descanso</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 97,5 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=lady-genny"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="batas.html" aria-label="Ver productos Lady Genny">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-monamour" href="visor-catalogo.html?id=mon-amour" aria-label="Hojear catálogo Mon Amour">
+                        <img src="../images/catalog/131495.webp" alt="Modelo con babydoll Mon Amour" loading="lazy">
+                        <span class="catalog-book-brand">Mon Amour</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Mon Amour</h3><p>Lencería y ropa interior</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 57,3 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=mon-amour"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="mujer.html" aria-label="Ver productos Mon Amour">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-sport" href="visor-catalogo.html?id=deportes" aria-label="Hojear catálogo de deportes">
+                        <img src="../images/cat-deportes.webp" alt="Colección de deportes" loading="lazy">
+                        <span class="catalog-book-brand">Deportes</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Deportes</h3><p>Ropa, accesorios y equipamiento</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 17,4 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=deportes"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="deportes.html" aria-label="Ver productos deportivos">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-ripholia" href="visor-catalogo.html?id=ripholia-med" aria-label="Hojear catálogo Ripholia Med">
+                        <img src="../images/Banner%20Ripholia.webp" alt="Colección de uniformes clínicos Ripholia Med" loading="lazy">
+                        <span class="catalog-book-brand">Ripholia Med</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Ripholia Med</h3><p>Uniformes y vestuario clínico</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 28,4 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=ripholia-med"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="ripholia.html" aria-label="Ver productos Ripholia Med">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-iberia" href="visor-catalogo.html?id=iberia" aria-label="Hojear catálogo de alpargatas Iberia">
+                        <img src="../images/Banner%20Alpargatas.webp" alt="Colección de alpargatas Iberia" loading="lazy">
+                        <span class="catalog-book-brand">Iberia</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Alpargatas Iberia</h3><p>Calzado chileno hecho para durar</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 11,0 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=iberia"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="alpargatas.html" aria-label="Ver alpargatas Iberia">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="catalog-book-card">
+                    <a class="catalog-book-cover catalog-cover-cleaning" href="visor-catalogo.html?id=aseo" aria-label="Hojear catálogo de aseo y limpieza">
+                        <img src="../images/cat-aseo.webp" alt="Colección de aseo y limpieza" loading="lazy">
+                        <span class="catalog-book-brand">Albalux</span>
+                        <span class="catalog-book-open"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="catalog-book-info">
+                        <div><h3>Aseo y limpieza</h3><p>Soluciones para el hogar y empresas</p><span class="catalog-pdf-size"><i data-lucide="file-text" aria-hidden="true"></i> PDF · 30,4 MB</span></div>
+                        <div class="catalog-book-actions">
+                            <a class="catalog-pdf-link" href="visor-catalogo.html?id=aseo"><i data-lucide="book-open" aria-hidden="true"></i><span>Hojear catálogo</span></a>
+                            <a class="catalog-products-link" href="aseo.html" aria-label="Ver productos de aseo">Productos <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div class="catalog-library-footer">
+                <span class="catalog-library-footer-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+                <div><strong>Explora cada colección</strong><p>Hojea los catálogos o revisa los productos disponibles en nuestra tienda.</p></div>
+                <a href="index.html">Volver a la tienda <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </section>
+    </main>
+
+    <div id="sharedFooter"></div>
+
+    <script>lucide.createIcons();</script>
+    <script>
+        document.getElementById('sharedFooter').innerHTML = window.renderCrazyFamilyFooter();
+    </script>
+</body>
+</html>
