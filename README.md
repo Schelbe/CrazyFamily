@@ -1,4 +1,4 @@
-# CrazyFamily v1 — Rediseño web
+# CrazyFamily  — Rediseño web
 
 ## Objetivo del proyecto
 
